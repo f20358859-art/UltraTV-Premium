@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><resources>
+    <style name="Theme.UltraTV" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#E50914</item>
+        <item name="colorPrimaryVariant">#B20710</item>
+        <item name="colorSecondary">#E50914</item>
+        <item name="android:windowBackground">#101010</item>
+        <item name="android:statusBarColor">#101010</item>
+        <item name="android:navigationBarColor">#101010</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
