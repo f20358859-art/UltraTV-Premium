@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
-    private val background = Color.rgb(14, 14, 16)
+    private val backgroundColor = Color.rgb(14, 14, 16)
     private val panel = Color.rgb(28, 28, 32)
     private val red = Color.rgb(229, 9, 20)
     private val white = Color.WHITE
