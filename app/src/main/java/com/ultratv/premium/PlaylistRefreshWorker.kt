@@ -17,25 +17,47 @@ class PlaylistRefreshWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val source = PlaylistStore.playlistUrl(applicationContext)
-            ?: return Result.success()
+
+        val playlists = PlaylistStore.loadPlaylists(applicationContext)
+            .filter { it.enabled }
+
+        if (playlists.isEmpty()) {
+            return Result.success()
+        }
 
         return try {
-            val updated = withContext(Dispatchers.IO) {
-                PlaylistRepository.fetch(source)
+            val allChannels = withContext(Dispatchers.IO) {
+                val collected = mutableListOf<TvChannel>()
+
+                for (playlist in playlists) {
+                    try {
+                        val channels = PlaylistRepository.fetch(playlist.url)
+                        collected.addAll(channels)
+                    } catch (_: Exception) {
+                        // Continua con le altre playlist
+                    }
+                }
+
+                collected.distinctBy { it.url }
             }
 
-            if (updated.isEmpty()) {
+            if (allChannels.isEmpty()) {
                 Result.retry()
             } else {
                 val channels = PlaylistStore.preserveFavorites(
                     applicationContext,
-                    updated
+                    allChannels
                 )
-                PlaylistStore.saveChannels(applicationContext, channels)
+
+                PlaylistStore.saveChannels(
+                    applicationContext,
+                    channels
+                )
+
                 Result.success()
             }
-        } catch (e: Exception) {
+
+        } catch (_: Exception) {
             Result.retry()
         }
     }
@@ -65,4 +87,3 @@ class PlaylistRefreshWorker(
         }
     }
 }
-
