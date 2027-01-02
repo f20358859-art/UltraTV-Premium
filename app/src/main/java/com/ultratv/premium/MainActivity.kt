@@ -60,7 +60,8 @@ class MainActivity : AppCompatActivity() {
     private fun render() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(background)
+            setBackgroundColor(android.graphics.Color.parseColor("#111111"))
+            
         }
 
         val header = LinearLayout(this).apply {
