@@ -1,0 +1,102 @@
+
+package com.ultratv.premium
+
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+
+@UnstableApi
+class PlayerActivity : AppCompatActivity() {
+
+    private var exoPlayer: ExoPlayer? = null
+    private var playerView: PlayerView? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val streamUrl = intent.getStringExtra(EXTRA_URL).orEmpty()
+        val channelName = intent.getStringExtra(EXTRA_NAME).orEmpty()
+
+        if (streamUrl.isBlank()) {
+            finish()
+            return
+        }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF080808.toInt())
+        }
+
+        val toolbar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(16, 12, 16, 12)
+        }
+
+        val back = TextView(this).apply {
+            text = "‹ Indietro"
+            textSize = 16f
+            setTextColor(0xFFFFFFFF.toInt())
+            setOnClickListener { finish() }
+        }
+
+        val title = TextView(this).apply {
+            text = channelName.ifBlank { "UltraTV Player" }
+            textSize = 17f
+            setTextColor(0xFFFFFFFF.toInt())
+        }
+
+        toolbar.addView(back)
+        toolbar.addView(title)
+        root.addView(toolbar)
+
+        val view = PlayerView(this).apply {
+            useController = true
+            keepScreenOn = true
+            layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+        }
+
+        playerView = view
+        root.addView(view)
+        setContentView(root)
+
+        val player = ExoPlayer.Builder(this).build()
+        exoPlayer = player
+        view.player = player
+
+        player.addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) {
+                Toast.makeText(
+                    this@PlayerActivity,
+                    "Errore durante la riproduzione.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        })
+
+        player.setMediaItem(MediaItem.fromUri(streamUrl))
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    override fun onStop() {
+        playerView?.player = null
+        exoPlayer?.release()
+        exoPlayer = null
+        super.onStop()
+    }
+
+    companion object {
+        const val EXTRA_URL = "stream_url"
+        const val EXTRA_NAME = "stream_name"
+    }
+}
