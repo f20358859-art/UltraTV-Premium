@@ -55,7 +55,7 @@ class MainActivity : AppCompatActivity() {
     private fun render() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(background)
+            setBackground(background)
         }
 
         val header = LinearLayout(this).apply {
