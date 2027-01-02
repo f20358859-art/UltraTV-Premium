@@ -21,35 +21,48 @@ class PlaylistRefreshWorker(
             ?: return Result.success()
 
         return try {
-            val channels = withContext(Dispatchers.IO) {
+            val updated = withContext(Dispatchers.IO) {
                 PlaylistRepository.fetch(source)
             }
 
-            if (channels.isEmpty()) {
+            if (updated.isEmpty()) {
                 Result.retry()
             } else {
+                val channels = PlaylistStore.preserveFavorites(
+                    applicationContext,
+                    updated
+                )
                 PlaylistStore.saveChannels(applicationContext, channels)
                 Result.success()
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             Result.retry()
         }
     }
 
     companion object {
+
         private const val WORK_NAME = "ultratv-daily-playlist-refresh"
 
         fun schedule(context: Context) {
             val request =
                 PeriodicWorkRequestBuilder<PlaylistRefreshWorker>(
-                    24, TimeUnit.HOURS
+                    24,
+                    TimeUnit.HOURS
                 ).build()
 
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                WORK_NAME,
-                ExistingPeriodicWorkPolicy.UPDATE,
-                request
-            )
+            WorkManager.getInstance(context)
+                .enqueueUniquePeriodicWork(
+                    WORK_NAME,
+                    ExistingPeriodicWorkPolicy.UPDATE,
+                    request
+                )
+        }
+
+        fun cancel(context: Context) {
+            WorkManager.getInstance(context)
+                .cancelUniqueWork(WORK_NAME)
         }
     }
 }
+
